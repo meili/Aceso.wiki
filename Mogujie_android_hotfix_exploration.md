@@ -281,4 +281,4 @@ InstantRun会在编译期间将：
 由于篇幅有限，还有不少坑这里不一一列举了。
 
 
-Aceso方案已经开源出来。开源地址：https://github.com/mogujie/Aceso
+Aceso方案已经开源出来。开源地址：https://github.com/meili/Aceso
