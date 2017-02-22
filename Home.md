@@ -12,7 +12,7 @@ https://github.com/meili/Aceso/wiki/Mogujie_android_hotfix_exploration
 
 以下总结当前主流的HotFix方案对比:
  
-![](http://moguimg.u.qiniudn.com/new1/v1/bmisc/52000426c8810d92780741986c13eb4e/198559540356.png)
+![](http://moguimg.u.qiniudn.com/new1/v1/bmisc/09f30acd10977f0134a5cced9c894c97/198566037144.webp)
 
 
 ## 工程介绍
