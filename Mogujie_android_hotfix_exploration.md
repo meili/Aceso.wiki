@@ -92,13 +92,15 @@ void* entry_point_from_quick_compiled_code_;
 
 ![](http://moguimg.u.qiniudn.com/new1/v1/bmisc/2ac32d82cdfade183e4309db154ea14e/198565767132.webp)
 
-如上图所示, 类初始化的时候，dex\_cache中所有的ArtMethod指针都是“狸猫”代理，在被调用到的时候会通过“蹦床”函数根据dex2oat生成的偏移找到对应的ArtMethod("太子")，然后回填到dex\_cache中，这样下次再被调用的时候使用的就是真正的"太子"ArtMethod，不会再调用到蹦床函数了，最后调用“太子”ArtMethod的native code。
+总结下如上图：   
 
-大致总结下：   
+1. Dex_cache被初始化的时候，resolved_methods数组里面所有的ARTMethods都指向同一个“狸猫”ArtMethod，这个ArtMethod的entry_point_from_quick_compiled_code_指向的是一个蹦床函数artQuickResolutionTrampline。
 
-1. 类被初始化的时候，resolved\_methods数组里面所有的ARTMethods都指向一个“狸猫”ArtMethod，这个ArtMethod的```entry_point_from_quick_compiled_code_```指向的是一个蹦床函数。   
+2. 在方法首次被调用的时候，先运行的是这个蹦床函数，如果class还未link，在这个蹦床函数里面去resolve/link Class, 创建virtual_methods, direct_methods/ifTableArray三张表，这时候这个类所有方法对应的ArtMethod就被创建好了。
 
-2. 在方法首次被调用的时候，先运行的是这个蹦床函数，在这个蹦床函数里面去查找真正的ArtMethod，然后将其填入resolved\_methods，下次运行的时候就是从“太子”ArtMethods获取```entry_point_from_quick_compiled_code_```了，这个指向OAT文件中对应该method的native code。
+3. 找到"太子"ArtMethod，然后将其回填到DexCache中的resolved_methods，下次运行的时候就是从“太子”ArtMethods获取entry_point_from_quick_compiled_code_了，这个指向OAT文件中对应该method的native code。
+
+invoke_virtual和invoke_interface调用跟invoke_direct类似，所不同的是查找“太子"ArtMethod时是从virtual_methods/ifTableArray中查找。
 
 ### 2.4 Virtual-Table创建
 
