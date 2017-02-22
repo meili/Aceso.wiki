@@ -10,7 +10,7 @@
 ---
 在Dalvik时代，只有Dexposed跟Q-Zone两家的方案，进入ART时代后各种Android热修复方案如雨后春笋般冒出来。
 
-![](http://s17.mogucdn.com/new1/v1/bmisc/a7f74ecf5b7a1d2f34f6c45603e8bebf/197792399230.png)
+![](http://moguimg.u.qiniudn.com/new1/v1/bmisc/71d472e60075b44cb75c007cb5a1790c/198564921931.webp)
 
 ### 1.1 Dexposed
 
