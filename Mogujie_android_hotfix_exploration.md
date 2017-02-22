@@ -119,7 +119,7 @@ invoke\_virtual和invoke\_interface指令是通过在virtual\_methods和ifTableA
 
 跟virtual table的创建类似，所不同的是不仅仅IfTable相同的需要覆盖，有相同签名的ArtMethod也需要覆盖。如下：
 
-![](http://moguimg.u.qiniudn.com/new1/v1/bmisc/c098104b5f71118b3465610a1bbc44bd/198565877511.webp)
+![](http://moguimg.u.qiniudn.com/new1/v1/bmisc/6c862d49391c35c891c1ac5a2e959054/198567464010.webp)
 
 ### 2.6 Filed访问
 
