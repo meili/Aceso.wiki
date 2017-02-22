@@ -8,7 +8,7 @@ Aceso
 
 详细的请参考WiKi：
 
-http://gitlab.mogujie.org/wangzhi/Aceso/wikis/Mogujie_Android_HotFix_exploration
+https://github.com/meili/Aceso/wiki/Mogujie_android_hotfix_exploration
 
 以下总结当前主流的HotFix方案对比:
  
