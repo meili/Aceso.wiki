@@ -63,12 +63,12 @@ Amigo的基本原理是直接下发新的Dex，资源，so包到客户端，然�
 ### 2.1 Method调用类型
 
 为了确认Q-Zone方案在ART上的可靠性，我们研究了所有类型Method的调用方式，如下：
-![](http://s16.mogucdn.com/new1/v1/bmisc/9b79cfb92f1341f9d58ab43c4bd36e12/197543305865.png)
+![](http://moguimg.u.qiniudn.com/new1/v1/bmisc/0e66217aa41f933537c058e729b9feb2/198565646224.webp)
 
 ### 2.2 Art运行时的主要数据结构
 
 以下是Art Runtime Native的主要数据结构。
-![](http://s16.mogucdn.com/new1/v1/bmisc/0cafcc309fdc970c0caf35eac06009e8/197543434434.png)
+![](http://moguimg.u.qiniudn.com/new1/v1/bmisc/4e33d019281838c7aba9a57739bd6624/198565709574.webp)
 
 每个Dex都对应一个DexFile/DexCache。
 每一个类都对应有一个class结构，包含加载的ClassLoader，一张IfTable即Interface-table，vTable即virtual-table，该class所有的Field和method分别保存在ArtField/ArtMethod中。
@@ -90,7 +90,7 @@ void* entry_point_from_quick_compiled_code_;
 如果是同一个dex内部跳转，在类首次被调用时，那么它的函数调用接口最终都走到了这个artQuickResolutionTrampoline()蹦床函数.   
 比如class A的caller()调用到了类B的callee()，A.caller()->B.callee()，dex2oat在生成A.caller()的native code时，其调用B.callee()最后就偏移到了class B所在的dexcache中callee对应的ArtMethod的```entry_point_from_quick_compiled_code_```地址。dex2oat如何知道callee对应的ArtMethod呢？因为Dex文件里面保存了callee在该Dex中的信息，包括签名和methodId，而dexcache中的ArtMethods数组就是按照这个methodId来对应到各个method的。所以, dex2oat在解析了Dex文件后根据methodId就知道到哪个ArtMethod去调用```entry_point_from_quick_compiled_code_```了。
 
-![](http://moguimg.u.qiniudn.com/new1/v1/bmisc/2c08016b2d56b15768936e2273ea85a0/197544757604.png)
+![](http://moguimg.u.qiniudn.com/new1/v1/bmisc/2ac32d82cdfade183e4309db154ea14e/198565767132.webp)
 
 如上图所示, 类初始化的时候，dex\_cache中所有的ArtMethod指针都是“狸猫”代理，在被调用到的时候会通过“蹦床”函数根据dex2oat生成的偏移找到对应的ArtMethod("太子")，然后回填到dex\_cache中，这样下次再被调用的时候使用的就是真正的"太子"ArtMethod，不会再调用到蹦床函数了，最后调用“太子”ArtMethod的native code。
 
@@ -106,7 +106,7 @@ invoke\_direct, invoke\_static, invoke\_super都是在direct_methods中查找到
 
 invoke\_virtual和invoke\_interface指令是通过在virtual\_methods和ifTableArray中查找到对应的ArtMethod的。
 
-![](http://moguimg.u.qiniudn.com/new1/v1/bmisc/e131d6b9f38e1355f46fec81ed498ccc/197545718158.png)
+![](http://moguimg.u.qiniudn.com/new1/v1/bmisc/88b4f846c761227587d6723bff55b1f6/198565814067.webp)
 
 创建过程如下：   
 1. 读取当前类的所有public方法和父类的virtual table，   
@@ -119,7 +119,7 @@ invoke\_virtual和invoke\_interface指令是通过在virtual\_methods和ifTableA
 
 跟virtual table的创建类似，所不同的是不仅仅IfTable相同的需要覆盖，有相同签名的ArtMethod也需要覆盖。如下：
 
-![](http://moguimg.u.qiniudn.com/new1/v1/bmisc/0cb30f2b62f7b5df17965de6df044b1b/197545817296.png)
+![](http://moguimg.u.qiniudn.com/new1/v1/bmisc/c098104b5f71118b3465610a1bbc44bd/198565877511.webp)
 
 ### 2.6 Filed访问
 
@@ -141,7 +141,7 @@ invoke\_virtual和invoke\_interface指令是通过在virtual\_methods和ifTableA
 
 顺便，这里我们来看下AndFix的原理, Andfix主要实现代码如下：
 
-![](http://s17.mogucdn.com/new1/v1/bmisc/5f3976e0b0cbb3d9959023a61113fb88/197814817453.png)
+![](http://moguimg.u.qiniudn.com/new1/v1/bmisc/b02e61fe503b71961af27322ec8f2710/198565931513.webp)
 
 其核心思想就是替换了dex_cache中的目标ArtMethod(dmeth)的内容，将dmeth的内容替换成为smeth的内容，包括native代码的在OAT文件的偏移，classloader等。
 
@@ -158,7 +158,7 @@ invoke\_virtual和invoke\_interface指令是通过在virtual\_methods和ifTableA
 
 Q-Zone方案在蘑菇街平台上良好运行了半年左右，一切的改变发生在Android N的问世，由于Android N采用的是JIT+AOT profile的混合编译方式，Tinker跟Q-Zone方案跪了，Google为了解决ART上首次安装APK就做OAT带来的性能和IO占用的问题，采用了混合编译的折中方案，在APK首次运行时采用解释模式，然后运行期去收集”热代码“，通过JobScheduler对“热代码”做OAT，同时生成一个叫做Base.art的索引文件，里面保存了已经编译好的”热代码“在OAT中的索引，在应用启动的时候预先加载这些“热点类”到ClassLoader的dexcache缓存中，由于提前将这些类加载到了cache中，这样会导致这些“热点类”的方法永远没办法被替换。下图从Tinker那边拷贝过来的，AndroidN混合编译就像一个小的生态：
 
-![](http://moguimg.u.qiniudn.com/new1/v1/bmisc/af1518dd0792640517638e3190b89d23/197546643098.png)
+![](http://moguimg.u.qiniudn.com/new1/v1/bmisc/bf43840e334d5d1f1418686aa1f310d2/198565981505.webp)
 
 后来跟Tinker负责人进行探讨，找到了完美的解决方案：
 
@@ -177,7 +177,7 @@ http://dwz.cn/5hajFl
 
 以下总结当前主流的HotFix方案对比:
  
-![](http://moguimg.u.qiniudn.com/new1/v1/bmisc/c3009d018d3d8df0f56e205cbc7679d3/195365402460.png)
+![](http://moguimg.u.qiniudn.com/new1/v1/bmisc/09f30acd10977f0134a5cced9c894c97/198566037144.webp)
 
 ### 3.2 原生InstantRun方案的基本原理
 
