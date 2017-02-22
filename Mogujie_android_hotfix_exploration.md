@@ -15,7 +15,7 @@
 ### 1.1 Dexposed
 
 Xposed的非root版本，实现本进程的AOP, Dalvik上近乎完美，patch难写些, 但是不支持ART，现在已被AndFix取代。原理是Hook了Dalvik虚拟机的method->nativeFunc指针，如下：
-![](http://moguimg.u.qiniudn.com/new1/v1/bmisc/e985b110b86a003a3ea484621008d629/198565343890.png)
+![](http://moguimg.u.qiniudn.com/new1/v1/bmisc/3ca6aa591c9162409e8a6c7fda76d29b/198566468141.webp)
 
 ### 1.2 Q-Zone
 
