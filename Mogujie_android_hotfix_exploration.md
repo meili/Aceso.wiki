@@ -15,18 +15,18 @@
 ### 1.1 Dexposed
 
 Xposed的非root版本，实现本进程的AOP, Dalvik上近乎完美，patch难写些, 但是不支持ART，现在已被AndFix取代。原理是Hook了Dalvik虚拟机的method->nativeFunc指针，如下：
-![](http://s16.mogucdn.com/new1/v1/bmisc/37d10de252714bf1c492c649f519e077/197815297406.png)
+![](http://moguimg.u.qiniudn.com/new1/v1/bmisc/e985b110b86a003a3ea484621008d629/198565343890.png)
 
 ### 1.2 Q-Zone
 
 原理是Hook了ClassLoader.pathList.dexElements[]。因为ClassLoader的findClass是通过遍历dexElements[]中的dex来寻找类的。当然为了支持4.x的机型，需要打包的时候进行插桩。
-![](http://s17.mogucdn.com/new1/v1/bmisc/32fe4b719de23c12cdad359f8d685225/197813004960.png)
+![](http://moguimg.u.qiniudn.com/new1/v1/bmisc/d046a2b7abff448a23098a1192303056/198565423562.webp)
 
 ### 1.3 Tinker
 
 服务端做dex差量，将差量包下发到客户端，在ART模式的机型上本地跟原apk中的classes.dex做merge，merge成为一个新的merge.dex后将merge.dex插入pathClassLoader的dexElement，原理类同Q-Zone，为了实现差量包的最小化，Tinker自研了DexDiff/DexMerge算法。Tinker还支持资源和So包的更新，原理类同InstantRun，这里不详解。
 
-![](http://moguimg.u.qiniudn.com/new1/v1/bmisc/953ebad00001447dd9d8e8936e04eb63/197539013666.png)
+![](http://moguimg.u.qiniudn.com/new1/v1/bmisc/1d9f1593939ea51d4059c9f1feedbaee/198565475445.webp)
 
 ### 1.4 Robust
 
@@ -34,7 +34,7 @@ Xposed的非root版本，实现本进程的AOP, Dalvik上近乎完美，patch难
 
 大体流程如下，在原Dex中对所有可能需要HotFix的方法注入一段代码，这段代码判断当前method是否被HotFix了，如果是，那么去patch.dex中执行对应的HotFix代码，否则继续执行原来的逻辑。
 
-![](http://s16.mogucdn.com/new1/v1/bmisc/0ce3a221716c1131107e267b358c5a64/197539758467.png)
+![](http://moguimg.u.qiniudn.com/new1/v1/bmisc/475c215363b11f3eca6b1d0f8b4c23e8/198565529291.png)
 
 ### 1.5 AndFix
 
