@@ -183,15 +183,15 @@ http://dwz.cn/5hajFl
 
 InstantRun在打HotFix包时，会为每个类塞入一个change变量。开发过程中，如果这个类一直没有变化，那么change一直为空。如果类发生变化，change将被塞入patch的类实例。举个例子：
 
-![](http://s17.mogucdn.com/new1/v1/bmisc/5b01aca1a11852cb58444ed93cb80669/197814932517.png)
+![](http://moguimg.u.qiniudn.com/new1/v1/bmisc/97d03912a6a434d918aeda9bacd8b66c/198566737915.webp)
 
 通过ASM注入后的HotFixActivity.java
 
-![](http://s17.mogucdn.com/new1/v1/bmisc/1b2f604b0dba0eabd520f43419f6342f/197814860723.png)
+![](http://moguimg.u.qiniudn.com/new1/v1/bmisc/5c38425e09bbb88d98fc8af9a01d83dc/198566829398.webp)
 
 再看下patch的实现类:
 
-![](http://s17.mogucdn.com/new1/v1/bmisc/9b8d700a048e6a9bc8b2d4777bd77887/197814977568.png)
+![](http://moguimg.u.qiniudn.com/new1/v1/bmisc/6722b680f8d8ab02776f218334e9e4bb/198566951690.webp)
 
 InstantRun方案其实原理很简单，关键是填坑，为了暴露这些坑，尽量发现足够多的应用场景，我们采用暴力测试的方法，一次HotFix了900多个类，包括图片库，网络库这种比较频繁调用的库，后来又陆陆续续适配了蘑菇街其他组件，并把暴力测试的这些类灰度到线上，直到发现的坑都踩完填完为止。 另外，使用原生InstantRun方案会带来2个问题，一个是包会增大很多，蘑菇街apk从42M增加到了60M；另外一个是由于采用反射导致性能影响比较大，这对于频繁调用的方法来说就是噩梦。   
 我们通过不停优化，最后包大小只增加了1.5M，性能方面，同样暴力热修复了900多个类在线上线下并没有发现性能问题，事实上，InstantRun机制本身需要的反射被大部分优化掉后，理论上不会有性能瓶颈了。
@@ -219,7 +219,7 @@ InstantRun插桩增加的包大小解决方案
 ---
 InstantRun方案为每个类增加一个静态变量，并且会在每个函数前插桩，增加了指令数和字符串，其中，多了字符串是主要原因。
 
-![](http://s16.mogucdn.com/new1/v1/bmisc/f353a61dc23c6748aaf9934f3eb0890e/197815081039.png)
+![](http://moguimg.u.qiniudn.com/new1/v1/bmisc/069ca64b030666b8b924cdd206618258/198567003146.webp)
 
 为了解决字符串的问题，此处借用了Proguard的思想，在编译期间将所有的方法都映射为一个int值，然后将映射关系保存在一个mapping文件中。
 
