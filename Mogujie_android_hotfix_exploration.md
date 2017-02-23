@@ -282,5 +282,5 @@ InstantRun会在编译期间将：
 
 由于篇幅有限，还有不少坑这里不一一列举了。
 
-
-Aceso方案已经开源出来。开源地址：https://github.com/meili/Aceso
+最后，Aceso经过线上几个版本的验证已经完全稳定，我们决定开源分享出来，欢迎围观。开源地址：
+https://github.com/meili/Aceso
