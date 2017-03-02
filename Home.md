@@ -64,11 +64,11 @@ Aceso的输出目录为build/intermediates/aceso。
 
 ## Aceso修复流程
 
-1.在每次发布版本后，需要将allClassesJar，instrumentJar，acesoMapping，保存下来。
+1.在每次发布版本后，需要将allClassesJar，instrumentJar，acesoMapping，proguard的mapping(如果开启了proguard)保存下来。
 
 2.假如你需要修复的版本是1.0.0。如果你要发布的是1.0.0的第一个hotfix，则在Fix工程中切出一个单独的分支（假设分支名为fix_1.0.0）。否则将Fix工程切换到1.0.0版本的对应分支：fix_1.0.0。（该步骤非必需，但是**强烈建议**）
 
-3.将需要修复的类拷贝到Fix工程的**对应目录**下，做相应修改，打包。
+3.将需要修复的类拷贝到Fix工程的**对应目录**下，做相应修改，**并在proguard的配置中apply 第一步保存下来的mappping文件(如果有的话)**，打包。
  
 其实，patch包是可以不用创建一个额外的Fix工程，直接在宿主工程中生成的。Aceso选择新建一个额外的工程的原因有两点：
 
