@@ -15,6 +15,8 @@ android gradle插件版本：如:2.0.0
 
 gradle版本：如:2.10
 
+出错工程：宿主/fix
+
 系统：如:Mac
 
 堆栈：如是编译异常，请在执行gradle命令时，加上--stacktrace。如:
