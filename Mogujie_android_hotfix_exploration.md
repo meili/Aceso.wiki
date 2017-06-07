@@ -264,6 +264,9 @@ InstantRun原有机制是可能导致被HotFix类提前加载到虚拟机中的�
 
 ![](http://s17.mogucdn.com/new1/v1/bmisc/e0f871e1e1816907398c15fd43d09a97/197815172788.png)
 
+这里我们改为，当方法被调用的时候去检查该类是否被HotFix，如被HotFix，才加载该HotFix类，也就是按需加载。具体流程如下：
+当patch被安装的时候，会讲需要修复的method以及其所在的class保存在一个PatchBuffer中。所有method在被调用到的时候会有一个判断：如果发现当前method以及所属class都在PatchBuffer中，就会加载HotFix类并调用被Patch中的方法，否则还是走原来的逻辑。
+
 ### 3.10 性能问题
 
 因为要在override类的对象中去访问原有类的属性，所以必定会涉及到访问权限问题。
